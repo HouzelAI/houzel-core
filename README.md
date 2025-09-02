@@ -26,20 +26,28 @@ result = compiler.compile("Me ajuda com redação ENEM")
 # result['system']
 # result['temperature']
 
+
+```
+
 📦 Saída esperada
+
+```
 {
   "prompt": "Texto otimizado para ChatGPT",
   "system": "Instruções de contexto para a IA",
   "temperature": 0.7
 }
 
+```
+
 📚 Exemplos de uso
 
-✅ Correção de redação para ENEM
-✅ Sugestão de estrutura para uma narrativa escolar
-✅ Feedback acadêmico para nível superior
+- ✅ Correção de redação para ENEM
+- ✅ Sugestão de estrutura para uma narrativa escolar
+- ✅ Feedback acadêmico para nível superior
 
 🛠️ Tecnologias
 
-🐍 Python 3.9+
-🔗 Compatível com a API do OpenAI ChatGPT
+- 🐍 Python 3.9+
+- 🔗 Compatível com a API do OpenAI ChatGPT
+
