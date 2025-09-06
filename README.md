@@ -8,76 +8,135 @@
   <b>Português</b> | <a href="./README.en.md">English</a>
 </p>
 
-# Compilador de Redações
+# Compilador de Redações — Houzel
 
-O **Compilador de Redações** é um módulo em **Python** responsável por processar instruções em linguagem natural e transformá-las em **prompts otimizados** para sistemas de IA.  
-Ele atua como a **camada de análise e compilação** do ecossistema Houzel, sendo utilizado para gerar feedbacks estruturados em correções de redações.  
+O **Compilador de Redações da Houzel** é um módulo em **Python** que processa instruções em linguagem natural e as transforma em **prompts otimizados**, análises léxicas e análises semânticas para sistemas de IA.
+Ele atua como a **engine de compilação e análise textual** do ecossistema **Houzel**, sendo usado para gerar feedback estruturado e avaliações automáticas de redações.
 
-Este projeto faz parte do Trabalho de Conclusão de Curso em Ciência da Computação, representando a parte voltada à **compilação e análise textual**.  
+Este projeto é parte do **Trabalho de Conclusão de Curso em Ciência da Computação**, focado na camada de **compilação e análise textual**.
 
 ---
 
-## Visão Geral
+## Estrutura do Projeto
 
-Enquanto o **Houzel** (aplicação web) oferece a interface de chat e a experiência do usuário, o **Compilador** funciona como a **engine** por trás das interações:  
-
-- Recebe uma entrada textual em linguagem natural  
-- Analisa o contexto e a intenção (ex.: correção, feedback, sugestão)  
-- Estrutura um prompt otimizado e pronto para consumo por modelos de linguagem  
-
-Essa separação entre **aplicação** e **compilador** garante clareza acadêmica e modularidade no desenvolvimento.  
+```
+compiler/
+├── app.py               # Orquestrador principal da aplicação
+├── cli.py               # Ponto de entrada via linha de comando
+├── wiring.py            # Montagem das dependências (injeção)
+├── settings.py          # Configurações estáticas (mapas e instruções)
+│
+├── domain/              # Contratos e implementações simples
+│   ├── ports.py
+│   ├── entities.py
+│   ├── types.py
+│   └── __init__.py
+│
+├── infra/               # Recursos de infraestrutura
+│   ├── history_repo_mem.py   # Repositório em memória
+│   ├── stopwords_pt.py       # Stopwords e conectivos PT-BR
+│   └── __init__.py
+│
+└── services/            # Analisadores especializados
+    ├── lexical_analyzer.py
+    ├── semantic_analyzer.py
+    └── __init__.py
+```
 
 ---
 
 ## Funcionalidades
 
-- **Classificação do tipo de redação** (dissertativa, narrativa, argumentativa, etc.)  
-- **Identificação do nível de ensino** (fundamental, médio ou superior)  
-- **Detecção da ação desejada** (correção, feedback, sugestão ou exemplo)  
-- **Geração de prompts otimizados** para modelos de IA (ex.: ChatGPT)  
+* **Classificação de contexto**:
+
+  * Tipo de redação (dissertativa, narrativa, descritiva, carta, artigo)
+  * Nível de ensino (fundamental, médio, superior, concurso)
+  * Ação solicitada (correção, feedback, estrutura, argumentos, exemplo)
+  * Tema aproximado (meio ambiente, educação, tecnologia, etc.)
+
+* **Análise léxica**:
+
+  * Contagem de palavras, sentenças e sílabas
+  * Índice Flesch adaptado para PT-BR
+  * Identificação de stopwords e vocabulário acadêmico
+  * Uso de conectivos
+
+* **Análise semântica**:
+
+  * Detecção de tese, refutação, conclusão e proposta de intervenção
+  * Coesão por conectivos
+  * Sentimento lexical básico (positivo, negativo, neutro)
+  * Entidades nomeadas heurísticas
+  * Estrutura por parágrafo
+
+* **Sugestões automáticas** com base na confiança da análise
 
 ---
 
-## Exemplo de Uso
+## Exemplo de Uso em Python
 
 ```python
-from redacao_compiler import RedacaoCompiler
+from compiler.wiring import build_app
+from compiler.domain.types import CompileInput
 
-compiler = RedacaoCompiler()
-result = compiler.compile("Me ajuda com redação ENEM")
+app = build_app()
+out = app.compile(CompileInput(
+    user_input="Forneça FEEDBACK detalhado no padrão ENEM",
+    redacao_texto="Texto de teste da redação com dois parágrafos."
+))
 
-print(result)
-````
+print(out.dict())
+```
 
-### Saída esperada
+### Saída (exemplo simplificado)
 
 ```json
 {
-  "prompt": "Texto otimizado para ChatGPT",
-  "system": "Instruções de contexto para a IA",
-  "temperature": 0.7
+  "prompt": "Forneça FEEDBACK detalhado no padrão ENEM\n\nREDAÇÃO PARA AVALIAR:\nTexto de teste...",
+  "system": "Siga critérios do ENEM: competências 1-5...",
+  "temperature": 0.25,
+  "context": {
+    "tipo": ["dissertativa", 0.9],
+    "nivel": ["medio", 0.8],
+    "acao": ["feedback", 0.9],
+    "tema": [null, 0.0]
+  },
+  "analise_lexica": { ... },
+  "analise_semantica": { ... },
+  "resumo_avaliacao": { ... }
 }
+```
+
+---
+
+## Uso via Linha de Comando
+
+```bash
+# Rodando na raiz do projeto Houzel
+python3 -m compiler.cli \
+  --user_input "Forneça FEEDBACK detalhado no padrão ENEM" \
+  --redacao_texto "$(cat redacao.txt)"
 ```
 
 ---
 
 ## Casos de Uso
 
-* Correção de redação no estilo ENEM
-* Sugestão de estrutura para narrativas escolares
-* Feedback acadêmico para textos de nível superior
-* Integração com aplicações de ensino/aprendizagem baseadas em IA
+* Correção de redações no estilo ENEM
+* Sugestões de estrutura para textos escolares
+* Feedback acadêmico em diferentes níveis de ensino
+* Integração com a aplicação web **Houzel** (Laravel + PHP), via execução do compilador em subprocesso
 
 ---
 
 ## Tecnologias
 
-* **Python 3.9+**
-* **Compatível com API do OpenAI ChatGPT**
-* **Integração modular com a aplicação Houzel**
+* **Python 3.9+** (compatível com `typing.Optional` e `typing.List`)
+* Estrutura modular com **injeção de dependências**
+* Integração transparente com a aplicação Houzel em Laravel/PHP
 
 ---
 
 ## Licença
 
-O Compilador de Redações é open source, licenciado sob a [MIT License](LICENSE.md).
+O **Compilador de Redações da Houzel** é open source, licenciado sob a [MIT License](LICENSE.md).

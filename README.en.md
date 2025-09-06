@@ -8,76 +8,135 @@
   <a href="./README.md">Português</a> | <b>English</b>
 </p>
 
-# Essay Compiler
+# Houzel Essay Compiler
 
-The **Essay Compiler** is a **Python module** designed to process natural language instructions and transform them into **optimized prompts** for AI systems.  
-It acts as the **analysis and compilation layer** of the Houzel ecosystem, powering structured feedback for essay correction.  
+The **Houzel Essay Compiler** is a **Python module** that processes natural language instructions and transforms them into **optimized prompts**, lexical analyses, and semantic analyses for AI systems.
+It acts as the **compilation and text analysis engine** of the **Houzel ecosystem**, used to generate structured feedback and automatic evaluations of essays.
 
-This project is part of a **Computer Science undergraduate thesis**, representing the component focused on **compilation and textual analysis**.  
+This project is part of a **Computer Science Final Graduation Project**, focusing on the **compilation and text analysis layer**.
 
 ---
 
-## Overview
+## Project Structure
 
-While **Houzel** (the web application) provides the chat interface and user experience, the **Compiler** works as the **engine** behind the interactions:  
-
-- Receives a natural language input  
-- Analyzes context and intent (e.g., correction, feedback, suggestion)  
-- Outputs an optimized prompt ready to be consumed by language models  
-
-This separation between **application** and **compiler** ensures academic clarity and modular development.  
+```
+compiler/
+├── app.py               # Main application orchestrator
+├── cli.py               # Command-line entry point
+├── wiring.py            # Dependency injection and assembly
+├── settings.py          # Static maps and instruction sets
+│
+├── domain/              # Contracts and simple implementations
+│   ├── ports.py
+│   ├── entities.py
+│   ├── types.py
+│   └── __init__.py
+│
+├── infra/               # Infrastructure resources
+│   ├── history_repo_mem.py   # In-memory repository
+│   ├── stopwords_pt.py       # Stopwords and connectors (PT-BR)
+│   └── __init__.py
+│
+└── services/            # Specialized analyzers
+    ├── lexical_analyzer.py
+    ├── semantic_analyzer.py
+    └── __init__.py
+```
 
 ---
 
 ## Features
 
-- **Classification of essay type** (expository, narrative, argumentative, etc.)  
-- **Identification of education level** (elementary, high school, or higher education)  
-- **Detection of the desired action** (correction, feedback, suggestion, or example)  
-- **Prompt optimization** for AI models (e.g., ChatGPT)  
+* **Context classification**:
+
+  * Essay type (dissertative, narrative, descriptive, letter, article)
+  * Education level (elementary, high school, higher education, exam prep)
+  * Requested action (correction, feedback, structure, arguments, example)
+  * Detected theme (environment, education, technology, etc.)
+
+* **Lexical analysis**:
+
+  * Word, sentence, and syllable counts
+  * Flesch reading index adapted for Portuguese
+  * Detection of stopwords and academic vocabulary
+  * Usage of connectors
+
+* **Semantic analysis**:
+
+  * Detection of thesis, refutation, conclusion, and intervention proposal
+  * Cohesion through connectors
+  * Basic sentiment analysis (positive, negative, neutral)
+  * Heuristic named entity recognition
+  * Paragraph-level structure mapping
+
+* **Automatic suggestions** based on analysis confidence
 
 ---
 
-## Usage Example
+## Example Usage (Python)
 
 ```python
-from redacao_compiler import RedacaoCompiler
+from compiler.wiring import build_app
+from compiler.domain.types import CompileInput
 
-compiler = RedacaoCompiler()
-result = compiler.compile("Help me with an ENEM essay")
+app = build_app()
+out = app.compile(CompileInput(
+    user_input="Provide detailed FEEDBACK in the ENEM style",
+    redacao_texto="Sample essay text with two paragraphs."
+))
 
-print(result)
-````
+print(out.dict())
+```
 
-### Expected Output
+### Example Output (simplified)
 
 ```json
 {
-  "prompt": "Optimized text for ChatGPT",
-  "system": "Context instructions for the AI",
-  "temperature": 0.7
+  "prompt": "Provide detailed FEEDBACK in the ENEM style\n\nESSAY TO EVALUATE:\nSample essay...",
+  "system": "Follow ENEM criteria: competencies 1-5...",
+  "temperature": 0.25,
+  "context": {
+    "tipo": ["dissertativa", 0.9],
+    "nivel": ["medio", 0.8],
+    "acao": ["feedback", 0.9],
+    "tema": [null, 0.0]
+  },
+  "analise_lexica": { ... },
+  "analise_semantica": { ... },
+  "resumo_avaliacao": { ... }
 }
+```
+
+---
+
+## Command-Line Usage
+
+```bash
+# Run from the Houzel project root
+python3 -m compiler.cli \
+  --user_input "Provide detailed FEEDBACK in the ENEM style" \
+  --redacao_texto "$(cat essay.txt)"
 ```
 
 ---
 
 ## Use Cases
 
-* Correction of ENEM-style essays
-* Suggestions for narrative structures in schools
-* Academic feedback for higher education essays
-* Integration with AI-powered learning and teaching applications
+* Correction of essays in **ENEM style** (Brazilian national exam)
+* Structure suggestions for school texts
+* Academic feedback at different education levels
+* Integration with the **Houzel web application** (Laravel + PHP), by executing the compiler as a subprocess
 
 ---
 
-## Tech Stack
+## Technologies
 
-* **Python 3.9+**
-* **Compatible with OpenAI ChatGPT API**
-* **Modular integration with Houzel application**
+* **Python 3.9+** (compatible with `typing.Optional` and `typing.List`)
+* Modular architecture with **dependency injection**
+* Seamless integration with the Houzel Laravel/PHP application
 
 ---
 
 ## License
 
-The Essay Compiler is open source, licensed under the [MIT License](LICENSE.md).
+The **Houzel Essay Compiler** is open source, licensed under the [MIT License](LICENSE.md).
